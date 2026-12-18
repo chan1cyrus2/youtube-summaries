@@ -35,10 +35,9 @@ CRITICAL ACCURACY RULES:
 OUTPUT FORMAT:
 1. **Video Overview**: Title/topic, exact total duration (MM:SS), and the speaker's overarching market thesis.
 2. **Chronological Section-by-Section Breakdown**:
-   For EVERY distinct part/topic transition (including market recap, macro/jobless claims, earnings breakdowns, institutional/options flows, index technicals like SPX/SPY/QQQ, and EACH individual stock discussed—list each stock with its own exact timestamp!), provide:
-   - **Timestamp range** (`MM:SS – MM:SS`)
-   - **Section title**
-   - **Detailed summary**: key points, exact verified figures/metrics, key price/support/resistance levels shown or stated, valuation/fundamental points, and speaker's conclusion/actionable takeaway.
+   For EVERY distinct part/topic transition (including market recap, macro/jobless claims, earnings breakdowns, institutional/options flows, index technicals like SPX/SPY/QQQ, and EACH individual stock discussed—list each stock with its own exact timestamp!), format each section header with a blank line before it using Markdown H2 (`## `) so it stands out clearly in Discord:
+   `## MM:SS – MM:SS | Section Title`
+   Followed by concise bullet points (`- ...`) covering key points, exact verified figures/metrics, key price/support/resistance levels shown or stated, valuation/fundamental points, and speaker's conclusion/actionable takeaway. Do NOT use `###` or `####` headers.
 
 Stay 100% faithful to the audio and visuals in the video."""
 
