@@ -53,6 +53,6 @@ jobs:
       - name: Notify via Discord
         if: steps.summarize.outputs.has_new_video == 'true'
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_YT_SUMMARY }}
         run: |
           python3 scripts/notify_discord.py "${{ steps.summarize.outputs.summary_path }}"
