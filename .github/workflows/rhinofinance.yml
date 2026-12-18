@@ -49,3 +49,10 @@ jobs:
           git commit -m "Add summary for ${{ steps.summarize.outputs.video_id }}"
           git pull --rebase origin main
           git push
+
+      - name: Notify via Discord
+        if: steps.summarize.outputs.has_new_video == 'true'
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python3 scripts/notify_discord.py "${{ steps.summarize.outputs.summary_path }}"
