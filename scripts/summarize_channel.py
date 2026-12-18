@@ -32,12 +32,15 @@ CRITICAL ACCURACY RULES:
 - Pay close attention to actual names mentioned (e.g., US officials, CEOs, companies—do NOT guess outdated names).
 - Give STRICTLY chronological, NON-OVERLAPPING timestamps (MM:SS - MM:SS) matching the exact moments each new topic/stock begins, covering from 00:00 all the way to the exact end of the video.
 
-OUTPUT FORMAT:
-1. **Video Overview**: Title/topic, exact total duration (MM:SS), and the speaker's overarching market thesis.
-2. **Chronological Section-by-Section Breakdown**:
-   For EVERY distinct part/topic transition (including market recap, macro/jobless claims, earnings breakdowns, institutional/options flows, index technicals like SPX/SPY/QQQ, and EACH individual stock discussed—list each stock with its own exact timestamp!), format each section header with a blank line before it using Markdown H2 (`## `) so it stands out clearly in Discord:
+OUTPUT FORMAT (optimized for Discord readability — keep it scannable, no walls of text):
+1. Start with:
+   `## Overview (MM:SS total)`
+   - **Topic:** 1-line summary of what's covered
+   - **Thesis:** 2–3 concise sentences on the speaker's core market view
+2. Then list each topic/stock chronologically (including market recap, macro, earnings, flows, indices SPX/SPY/QQQ, and EVERY individual stock discussed):
+   Leave a blank line, then use a Discord H2 header:
    `## MM:SS – MM:SS | Section Title`
-   Followed by concise bullet points (`- ...`) covering key points, exact verified figures/metrics, key price/support/resistance levels shown or stated, valuation/fundamental points, and speaker's conclusion/actionable takeaway. Do NOT use `###` or `####` headers.
+   Under each header, write 2–4 short, scannable bullet points (`- **Label:** ...`), max 1–2 lines per bullet. Include exact numbers, support/resistance levels, and the speaker's takeaway. Do NOT use `###`, `####`, `---` horizontal rules, or deeply nested sub-bullets.
 
 Stay 100% faithful to the audio and visuals in the video."""
 

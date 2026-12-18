@@ -6,30 +6,65 @@ splitting into <=1900-character chunks to respect Discord's 2000-char limit.
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
 from pathlib import Path
 
 
+def format_for_discord(text: str) -> str:
+    """Normalize Markdown so it renders cleanly in Discord."""
+    lines: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        # Discord does not render '---' horizontal rules
+        if stripped == "---":
+            continue
+        # Discord only renders #, ##, ### (not ####); normalize ### / #### to ##
+        m = re.match(r"^(#{3,6})\s+(.*)$", line)
+        if m:
+            line = f"## {m.group(2)}"
+        # Suppress giant link-preview embeds inside metadata lines if needed
+        lines.append(line)
+    # Collapse 3+ consecutive blank lines into 2
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+    return cleaned + "\n"
+
+
 def chunk_text(text: str, max_len: int = 1900) -> list[str]:
+    """Split on ## section boundaries first so a section is never cut mid-bullet."""
+    sections = re.split(r"(?=^## )", text, flags=re.MULTILINE)
     chunks: list[str] = []
     current = ""
-    for line in text.splitlines(keepends=True):
-        if len(line) > max_len:
-            if current:
-                chunks.append(current)
-                current = ""
-            for i in range(0, len(line), max_len):
-                chunks.append(line[i : i + max_len])
+
+    for sec in sections:
+        if not sec.strip():
             continue
-        if len(current) + len(line) > max_len:
-            chunks.append(current)
-            current = line
+        if len(current) + len(sec) <= max_len:
+            current += sec
+            continue
+        if current.strip():
+            chunks.append(current.strip())
+            current = ""
+        if len(sec) <= max_len:
+            current = sec
         else:
-            current += line
-    if current:
-        chunks.append(current)
+            # Fallback: split oversized single section by lines
+            for line in sec.splitlines(keepends=True):
+                if len(line) > max_len:
+                    if current.strip():
+                        chunks.append(current.strip())
+                        current = ""
+                    for i in range(0, len(line), max_len):
+                        chunks.append(line[i : i + max_len])
+                elif len(current) + len(line) > max_len:
+                    chunks.append(current.strip())
+                    current = line
+                else:
+                    current += line
+    if current.strip():
+        chunks.append(current.strip())
     return chunks
 
 
@@ -60,7 +95,8 @@ def main() -> int:
         return 1
 
     summary_path = Path(sys.argv[1])
-    text = summary_path.read_text(encoding="utf-8").strip()
+    raw_text = summary_path.read_text(encoding="utf-8").strip()
+    text = format_for_discord(raw_text)
     chunks = chunk_text(text)
     for idx, chunk in enumerate(chunks):
         post_webhook(webhook_url, chunk)
