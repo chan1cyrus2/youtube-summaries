@@ -165,18 +165,10 @@ def fetch_html_videos(channel_id: str) -> list[dict]:
             if not vid or not title:
                 continue
             # Only treat recent uploads (seconds/minutes/hours or <= 1 day ago) as new
-            is_recent = any(
-                unit in pub_text
-                for unit in (
-                    "second",
-                    "minute",
-                    "hour",
-                    "s ago",
-                    "m ago",
-                    "h ago",
-                    "1d ago",
-                    "1 day ago",
-                    "streamed",
+            is_recent = bool(
+                re.search(
+                    r"\b(\d+\s*(seconds?|minutes?|hours?|secs?|mins?|hrs?|s|m|h)\s+ago|1\s+day\s+ago|1d\s+ago)\b",
+                    pub_text,
                 )
             )
             if is_recent or not pub_text:
