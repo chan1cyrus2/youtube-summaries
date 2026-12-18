@@ -224,7 +224,7 @@ def stream_gemini_summary(video_url: str, api_key: str, model: str) -> str:
         method="POST",
     )
     chunks = []
-    with urllib.request.urlopen(req, timeout=300) as resp:
+    with urllib.request.urlopen(req, timeout=90) as resp:
         for raw_line in resp:
             line = raw_line.decode("utf-8", errors="replace").strip()
             if not line.startswith("data:"):
