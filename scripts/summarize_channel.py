@@ -133,21 +133,51 @@ def fetch_html_videos(channel_id: str) -> list[dict]:
             .get("contents", [])
         )
         for item in items[:5]:
-            vr = (
-                item.get("richItemRenderer", {})
-                .get("content", {})
-                .get("videoRenderer", {})
-            )
-            vid = vr.get("videoId")
-            title_runs = vr.get("title", {}).get("runs", [])
-            title = "".join(r.get("text", "") for r in title_runs).strip()
-            pub_text = vr.get("publishedTimeText", {}).get("simpleText", "").lower()
+            content = item.get("richItemRenderer", {}).get("content", {})
+            vid = None
+            title = ""
+            pub_text = ""
+
+            if "lockupViewModel" in content:
+                lv = content["lockupViewModel"]
+                vid = lv.get("contentId")
+                lmeta = lv.get("metadata", {}).get("lockupMetadataViewModel", {})
+                title = lmeta.get("title", {}).get("content", "").strip()
+                rows = (
+                    lmeta.get("metadata", {})
+                    .get("contentMetadataViewModel", {})
+                    .get("metadataRows", [])
+                )
+                parts_text = []
+                for row in rows:
+                    for part in row.get("metadataParts", []):
+                        label = part.get("accessibilityLabel") or part.get("text", {}).get("content", "")
+                        if label:
+                            parts_text.append(label.lower())
+                pub_text = " ".join(parts_text)
+            elif "videoRenderer" in content:
+                vr = content["videoRenderer"]
+                vid = vr.get("videoId")
+                title_runs = vr.get("title", {}).get("runs", [])
+                title = "".join(r.get("text", "") for r in title_runs).strip()
+                pub_text = vr.get("publishedTimeText", {}).get("simpleText", "").lower()
+
             if not vid or not title:
                 continue
-            # Only treat recent uploads (minutes, hours, or <= 1 day ago) as new
+            # Only treat recent uploads (seconds/minutes/hours or <= 1 day ago) as new
             is_recent = any(
                 unit in pub_text
-                for unit in ("second", "minute", "hour", "1 day ago", "streamed")
+                for unit in (
+                    "second",
+                    "minute",
+                    "hour",
+                    "s ago",
+                    "m ago",
+                    "h ago",
+                    "1d ago",
+                    "1 day ago",
+                    "streamed",
+                )
             )
             if is_recent or not pub_text:
                 videos.append(
