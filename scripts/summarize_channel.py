@@ -57,9 +57,9 @@ def set_github_output(key: str, value: str) -> None:
             f.write(f"{key}={value}\n")
 
 
-def in_pacific_window(start_hour: int = 17, end_hour: int = 21) -> bool:
+def in_pacific_window(start_hour: int = 16, end_hour: int = 21) -> bool:
     now_pt = datetime.now(PT_TZ)
-    # Allow Mon-Fri between 17:00 and 21:15 PT (covers 5:00 PM - 9:00 PM PT inclusive)
+    # Allow Mon-Fri between 16:00 and 21:15 PT (covers 4:00 PM - 9:00 PM PT inclusive)
     if now_pt.weekday() >= 5:  # Sat=5, Sun=6
         return False
     if now_pt.hour < start_hour:

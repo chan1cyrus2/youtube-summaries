@@ -38,7 +38,7 @@ jobs:
           python3 scripts/summarize_channel.py \
             --channel-id UCFQsi7WaF5X41tcuOryDk8w \
             --channel-dir channels/rhinofinance \
-            --models gemini-4-hydrogen,gemini-3.8-flash
+            --models gemini-4-hydrogen,gemini-3.8-flash,gemini-3.5-flash
 
       - name: Commit summary and state
         if: steps.summarize.outputs.has_new_video == 'true'
