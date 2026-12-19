@@ -1,15 +1,13 @@
 name: RhinoFinance Video Summary
 
 on:
-  schedule:
-    # Runs every 15 minutes during 00:00-05:59 UTC on Tue-Sat UTC
-    # (covers 5:00 PM - 9:00 PM Pacific Time year-round in both PST and PDT, Mon-Fri evenings).
-    # The Python script enforces the exact 5:00 PM - 9:00 PM PT window and exits immediately if no new video exists.
-    - cron: "*/15 0-5 * * 2-6"
+  # Triggered every 15 min by a launchd job on the Mac mini (com.trading.youtube-trigger),
+  # which passes force_run=false so the script still enforces the 4:00-9:15 PM PT weekday window.
+  # The GitHub cron schedule was removed because GitHub delayed/skipped scheduled runs.
   workflow_dispatch:
     inputs:
       force_run:
-        description: "Bypass the 5:00 PM - 9:00 PM PT time window check"
+        description: "Bypass the 4:00 PM - 9:15 PM PT time window check"
         required: false
         default: "true"
         type: boolean
