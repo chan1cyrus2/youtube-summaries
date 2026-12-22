@@ -226,6 +226,7 @@ def stream_gemini_summary(video_url: str, api_key: str, model: str) -> str:
         method="POST",
     )
     chunks = []
+    finish_reason = None
     with urllib.request.urlopen(req, timeout=180) as resp:
         for raw_line in resp:
             line = raw_line.decode("utf-8", errors="replace").strip()
@@ -236,22 +237,64 @@ def stream_gemini_summary(video_url: str, api_key: str, model: str) -> str:
                 continue
             obj = json.loads(data_str)
             for cand in obj.get("candidates", []):
+                if cand.get("finishReason"):
+                    finish_reason = cand["finishReason"]
                 for part in cand.get("content", {}).get("parts", []):
                     if "text" in part and not part.get("thought"):
                         chunks.append(part["text"])
     text = "".join(chunks).strip()
     if not text:
         raise RuntimeError(f"Model {model} returned empty summary")
+    if finish_reason != "STOP":
+        raise RuntimeError(
+            f"Model {model} stream ended without finishing (finishReason={finish_reason}, {len(text)} chars)"
+        )
+    problem = check_summary_complete(text)
+    if problem:
+        raise RuntimeError(f"Model {model} summary looks incomplete: {problem}")
     return text
+
+
+def _to_seconds(ts: str) -> int:
+    parts = [int(x) for x in ts.split(":")]
+    secs = 0
+    for x in parts:
+        secs = secs * 60 + x
+    return secs
+
+
+def check_summary_complete(text: str) -> "str | None":
+    """Return a reason if the summary looks cut off, else None.
+
+    The last section must end near the video's total length (from the Overview
+    header) and must have at least one bullet under it.
+    """
+    total_m = re.search(r"^##\s*Overview\s*\((\d+(?::\d+)+)\s*total\)", text, re.MULTILINE)
+    sections = list(
+        re.finditer(r"^##\s*(\d+(?::\d+)+)\s*[–-]\s*(\d+(?::\d+)+)\s*\|.*$", text, re.MULTILINE)
+    )
+    if not sections:
+        return None  # unexpected format: don't reject, finishReason already checked
+    last = sections[-1]
+    body = text[last.end():]
+    if not re.search(r"^\s*-\s+\S", body, re.MULTILINE):
+        return f"last section '{last.group(0).strip()}' has no bullets"
+    if total_m:
+        total = _to_seconds(total_m.group(1))
+        end = _to_seconds(last.group(2))
+        if total - end > 90:
+            return f"last section ends at {last.group(2)} but video is {total_m.group(1)}"
+    return None
 
 
 def summarize_with_fallback(video_url: str, api_key: str, models: list[str]) -> tuple[str, str]:
     errors = []
-    for model in models:
+    # Try each model twice: a cut-off stream is often a one-off.
+    for model in [m for m in models for _ in range(2)]:
         try:
             print(f"Attempting summary with model: {model} ...")
             summary = stream_gemini_summary(video_url, api_key, model)
-            print(f"Successfully summarized with {model}.")
+            print(f"Successfully summarized with {model} ({len(summary)} chars).")
             return summary, model
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", errors="replace")[:500]
